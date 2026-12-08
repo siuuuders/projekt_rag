@@ -24,18 +24,23 @@ html_block(
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    /* Wymuszenie jasnego motywu niezależnie od systemowego Dark Mode */
     .stApp {
-        background-color: #f6f7f4;
-        color: #1e2923;
+        background-color: #f6f7f4 !important;
+        color: #1e2923 !important;
     }
 
     header[data-testid="stHeader"] {
-        background-color: rgba(246, 247, 244, 0.85);
+        background-color: rgba(246, 247, 244, 0.85) !important;
         backdrop-filter: blur(8px);
     }
     section[data-testid="stSidebar"] {
-        background-color: #ffffff;
+        background-color: #ffffff !important;
         border-right: 1px solid #e4e8e1;
+        color: #1e2923 !important;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #1e2923;
     }
 
     .block-container {
@@ -262,35 +267,66 @@ html_block(
         margin-bottom: 14px;
     }
 
-    /* Czat asystenta */
+    /* Wyraźny kontrast w sekcji czatu i alertach (odporny na systemowy Dark Mode) */
+    .chat-welcome-box {
+        background-color: #eef6f1;
+        border: 1px solid #cbe0d4;
+        border-left: 4px solid #2d6a4f;
+        color: #183629;
+        border-radius: 14px;
+        padding: 16px 20px;
+        font-size: 0.95rem;
+        line-height: 1.55;
+        margin-bottom: 16px;
+    }
     div[data-testid="stChatMessage"] {
-        background-color: #ffffff;
-        border: 1px solid #e4e8e1;
+        background-color: #ffffff !important;
+        border: 1px solid #dce2d8 !important;
         border-radius: 16px;
         padding: 14px 18px;
         margin-bottom: 10px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-        color: #1e2923;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    div[data-testid="stChatMessage"] p,
+    div[data-testid="stChatMessage"] li,
+    div[data-testid="stChatMessage"] span,
+    div[data-testid="stChatMessage"] div {
+        color: #1e2923 !important;
+    }
+    div[data-testid="stChatInput"] > div {
+        background-color: #ffffff !important;
+        border: 1.5px solid #2d6a4f !important;
+        border-radius: 14px !important;
     }
     div[data-testid="stChatInput"] textarea {
         background-color: #ffffff !important;
         color: #1e2923 !important;
-        border: 1px solid #cfd6cc !important;
-        border-radius: 12px !important;
+        -webkit-text-fill-color: #1e2923 !important;
+    }
+    div[data-testid="stChatInput"] textarea::placeholder {
+        color: #6b7a72 !important;
+        -webkit-text-fill-color: #6b7a72 !important;
+        opacity: 1 !important;
+    }
+    div[data-testid="stChatInput"] button {
+        color: #1b4332 !important;
+    }
+    div[data-testid="stCaptionContainer"] p {
+        color: #55635c !important;
     }
 
     div.stButton > button {
-        background-color: #ffffff;
-        color: #1b4332;
-        border: 1px solid #cfd6cc;
+        background-color: #ffffff !important;
+        color: #1b4332 !important;
+        border: 1px solid #cfd6cc !important;
         border-radius: 10px;
         font-weight: 600;
         padding: 6px 14px;
     }
     div.stButton > button:hover {
-        background-color: #1b4332;
-        color: #ffffff;
-        border-color: #1b4332;
+        background-color: #1b4332 !important;
+        color: #ffffff !important;
+        border-color: #1b4332 !important;
     }
 
     .footer-clean {
@@ -524,7 +560,14 @@ with tab4:
         st.session_state.wiadomosci = []
 
     if not st.session_state.wiadomosci:
-        st.info("👋 Cześć! Jestem wirtualnym opiekunem Stawów Złoty Karp. Wpisz poniżej swoje pytanie, a sprawdzę wszystko w regulaminie i cenniku łowiska.")
+        html_block(
+            """
+            <div class="chat-welcome-box">
+                👋 <strong>Cześć! Jestem wirtualnym opiekunem Stawów Złoty Karp.</strong><br>
+                Wpisz poniżej swoje pytanie, a sprawdzę wszystko w regulaminie i cenniku łowiska.
+            </div>
+            """
+        )
 
     for msg in st.session_state.wiadomosci:
         awatar = "🧑" if msg["role"] == "user" else "🎣"
@@ -546,13 +589,29 @@ with tab4:
 
         with st.chat_message("assistant", avatar="🎣"):
             with st.spinner("Sprawdzam dokumentację łowiska..."):
-                wynik = zapytaj(pytanie, historia=historia_api, indeks=indeks_aktywny, k=3)
-                odpowiedz = wynik["odpowiedz"]
-                zrodla = wynik["zrodla"]
-                score = wynik["score"]
+                try:
+                    wynik = zapytaj(pytanie, historia=historia_api, indeks=indeks_aktywny, k=3)
+                    odpowiedz = wynik["odpowiedz"]
+                    zrodla = wynik["zrodla"]
+                    score = wynik["score"]
+                except Exception as e:
+                    zrodla = []
+                    score = 0.0
+                    if "429" in str(e) or "RateLimit" in type(e).__name__:
+                        odpowiedz = (
+                            "⏳ **Wirtualny opiekun chwilowo odpoczywa** — wyczerpano dzisiejszą darmową pulę zapytań API. "
+                            "Limit odnowi się automatycznie o **01:00 w nocy**."
+                        )
+                    else:
+                        odpowiedz = (
+                            "⚠️ **Chwilowy problem z połączeniem z serwerem AI.** "
+                            "Spróbuj ponownie za chwilę."
+                        )
+                    if tryb_admin:
+                        odpowiedz += f"\n\n*(Szczegóły diagnostyczne: `{type(e).__name__}: {e}`)*"
 
             st.markdown(odpowiedz)
-            if tryb_admin and pokaz_zrodla:
+            if tryb_admin and pokaz_zrodla and zrodla:
                 with st.expander(f"🔧 Diagnostyka RAG (trafność: {score:.3f})"):
                     st.write("**Dopasowane fragmenty:**", ", ".join(f"`{z}`" for z in zrodla))
 
