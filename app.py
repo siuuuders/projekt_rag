@@ -8,7 +8,14 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-st.markdown(
+
+def html_block(raw_html: str) -> None:
+    """Usuwa wcięcia z każdej linii, aby parser Markdown Streamlita nie traktował HTML jako bloku kodu."""
+    cleaned = "\n".join(line.lstrip() for line in raw_html.splitlines() if line.strip())
+    st.markdown(cleaned, unsafe_allow_html=True)
+
+
+html_block(
     """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -37,7 +44,7 @@ st.markdown(
         padding-bottom: 3rem;
     }
 
-    /* Natywne siatki CSS Grid - gwarantują idealnie równe wysokości boxów */
+    /* Natywne siatki CSS Grid - idealnie równe wysokości boxów */
     .grid-4 {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -295,8 +302,7 @@ st.markdown(
         border-top: 1px solid #e4e8e1;
     }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 # --- UKRYTY PANEL ADMINISTRATORA ZA HASŁEM ---
@@ -332,7 +338,7 @@ if tryb_admin:
         )
 
 # --- HERO BANNER + PASEK METRYK ---
-st.markdown(
+html_block(
     """
     <div class="hero-card">
         <svg class="hero-bg-svg" viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -364,8 +370,7 @@ st.markdown(
         <div class="metric-card"><div class="metric-val">18</div><div class="metric-lbl">Stanowisk z pomostem</div></div>
         <div class="metric-card"><div class="metric-val">No Kill</div><div class="metric-lbl">100% ochrony ryb</div></div>
     </div>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 # --- ZAKŁADKI STRONY ---
@@ -377,7 +382,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
 ])
 
 with tab1:
-    st.markdown(
+    html_block(
         """
         <div class="grid-2">
             <div class="photo-card">
@@ -453,12 +458,11 @@ with tab1:
                 </div>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 with tab2:
-    st.markdown(
+    html_block(
         """
         <div class="grid-3">
             <div class="clean-card">
@@ -494,12 +498,11 @@ with tab2:
                 </ul>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 with tab3:
-    st.markdown(
+    html_block(
         """
         <div class="clean-card">
             <h3>📋 Najważniejsze zasady obowiązujące na łowisku</h3>
@@ -510,8 +513,7 @@ with tab3:
                 <li><strong>Kultura nad wodą:</strong> prosimy o zachowanie ciszy, porządku na stanowisku oraz zakaz kąpieli i palenia ognisk bezpośrednio na ziemi.</li>
             </ul>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 with tab4:
@@ -566,11 +568,10 @@ with tab4:
             st.session_state.wiadomosci = []
             st.rerun()
 
-st.markdown(
+html_block(
     """
     <div class="footer-clean">
         Stawy Złoty Karp • Łowisko Specjalne No Kill • Do zobaczenia nad wodą 🎣
     </div>
-    """,
-    unsafe_allow_html=True,
+    """
 )
