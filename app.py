@@ -37,32 +37,38 @@ st.markdown(
         padding-bottom: 3rem;
     }
 
-    /* Wyrównanie wysokości kolumn w wierszach */
-    div[data-testid="stHorizontalBlock"] {
-        align-items: stretch !important;
+    /* Natywne siatki CSS Grid - gwarantują idealnie równe wysokości boxów */
+    .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 22px;
     }
-    div[data-testid="stColumn"] {
-        display: flex;
-        flex-direction: column;
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        align-items: stretch;
     }
-    div[data-testid="stColumn"] > div {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
+    .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        align-items: stretch;
     }
-    div[data-testid="stColumn"] div[data-testid="stMarkdownContainer"] {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
+    @media (max-width: 820px) {
+        .grid-4, .grid-2, .grid-3 {
+            grid-template-columns: 1fr;
+        }
     }
 
-    /* Hero Banner z pejzażem polskiego stawu */
+    /* Hero Banner */
     .hero-card {
         background: linear-gradient(115deg, #133124 0%, #1d4d38 55%, #2d6a4f 100%);
         border-radius: 22px;
         padding: 42px 46px;
         color: #ffffff;
-        margin-bottom: 22px;
+        margin-bottom: 20px;
         box-shadow: 0 14px 32px rgba(18, 44, 33, 0.18);
         position: relative;
         overflow: hidden;
@@ -118,7 +124,6 @@ st.markdown(
         padding: 18px 16px;
         text-align: center;
         box-shadow: 0 2px 10px rgba(16, 24, 20, 0.03);
-        flex: 1;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -142,7 +147,7 @@ st.markdown(
         padding: 6px;
         border-radius: 14px;
         border-bottom: none;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
     }
     .stTabs [data-baseweb="tab"] {
         border-radius: 10px;
@@ -165,15 +170,16 @@ st.markdown(
         border: 1px solid #e6eae3;
         border-radius: 18px;
         overflow: hidden;
-        flex: 1;
         display: flex;
         flex-direction: column;
+        height: 100%;
         box-shadow: 0 4px 16px rgba(16, 24, 20, 0.04);
     }
     .card-art {
         width: 100%;
         height: 185px;
         display: block;
+        flex-shrink: 0;
     }
     .photo-card-body {
         padding: 24px 26px;
@@ -192,9 +198,12 @@ st.markdown(
         color: #4b5952;
         font-size: 0.93rem;
         line-height: 1.6;
+        margin-top: 0;
+        margin-bottom: 12px;
     }
     .photo-card-body ul {
         padding-left: 18px;
+        margin-top: 0;
         margin-bottom: 0;
         color: #37443d;
         font-size: 0.92rem;
@@ -207,9 +216,9 @@ st.markdown(
         border: 1px solid #e6eae3;
         border-radius: 18px;
         padding: 26px 26px;
-        flex: 1;
         display: flex;
         flex-direction: column;
+        height: 100%;
         box-shadow: 0 4px 16px rgba(16, 24, 20, 0.04);
     }
     .clean-card h3 {
@@ -223,9 +232,12 @@ st.markdown(
         color: #4b5952;
         font-size: 0.93rem;
         line-height: 1.6;
+        margin-top: 0;
+        margin-bottom: 12px;
     }
     .clean-card ul {
         padding-left: 18px;
+        margin-top: 0;
         margin-bottom: 0;
         color: #37443d;
         font-size: 0.92rem;
@@ -319,7 +331,7 @@ if tryb_admin:
             f"**Próg odmowy:** `{PROG}`"
         )
 
-# --- HERO BANNER Z AUTORSKĄ GRAFIKĄ WEKTOROWĄ ŁOWISKA ---
+# --- HERO BANNER + PASEK METRYK ---
 st.markdown(
     """
     <div class="hero-card">
@@ -345,22 +357,16 @@ st.markdown(
             Zaplanuj swoją zasiadkę lub zapytaj naszego wirtualnego opiekuna o szczegóły.
         </p>
     </div>
+
+    <div class="grid-4">
+        <div class="metric-card"><div class="metric-val">14 ha</div><div class="metric-lbl">Powierzchnia wody</div></div>
+        <div class="metric-card"><div class="metric-val">28+ kg</div><div class="metric-lbl">Rekord karpia</div></div>
+        <div class="metric-card"><div class="metric-val">18</div><div class="metric-lbl">Stanowisk z pomostem</div></div>
+        <div class="metric-card"><div class="metric-val">No Kill</div><div class="metric-lbl">100% ochrony ryb</div></div>
+    </div>
     """,
     unsafe_allow_html=True,
 )
-
-# Pasek metryk łowiska
-m1, m2, m3, m4 = st.columns(4, gap="medium")
-with m1:
-    st.markdown('<div class="metric-card"><div class="metric-val">14 ha</div><div class="metric-lbl">Powierzchnia wody</div></div>', unsafe_allow_html=True)
-with m2:
-    st.markdown('<div class="metric-card"><div class="metric-val">28+ kg</div><div class="metric-lbl">Rekord karpia</div></div>', unsafe_allow_html=True)
-with m3:
-    st.markdown('<div class="metric-card"><div class="metric-val">18</div><div class="metric-lbl">Stanowisk z pomostem</div></div>', unsafe_allow_html=True)
-with m4:
-    st.markdown('<div class="metric-card"><div class="metric-val">No Kill</div><div class="metric-lbl">100% ochrony ryb</div></div>', unsafe_allow_html=True)
-
-st.write("")
 
 # --- ZAKŁADKI STRONY ---
 tab1, tab2, tab3, tab4 = st.tabs([
@@ -371,10 +377,9 @@ tab1, tab2, tab3, tab4 = st.tabs([
 ])
 
 with tab1:
-    c_left, c_right = st.columns(2, gap="medium")
-    with c_left:
-        st.markdown(
-            """
+    st.markdown(
+        """
+        <div class="grid-2">
             <div class="photo-card">
                 <svg class="card-art" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
                     <defs>
@@ -387,7 +392,6 @@ with tab1:
                     <rect width="600" height="200" fill="url(#waterGrad)"/>
                     <path d="M0 145 Q150 125 300 145 T600 140 L600 200 L0 200 Z" fill="#143326" opacity="0.55"/>
                     <path d="M0 168 Q150 152 300 168 T600 164 L600 200 L0 200 Z" fill="#0f261c" opacity="0.75"/>
-                    <!-- Złoty Karp w toni -->
                     <g transform="translate(185, 58)">
                         <path d="M20 45 C55 8, 125 6, 170 32 C188 18, 210 10, 222 10 C212 32, 212 58, 222 80 C210 80, 188 72, 170 58 C125 84, 55 82, 20 45 Z" fill="#eab308" stroke="#fef08a" stroke-width="3" stroke-linejoin="round"/>
                         <path d="M85 20 C105 4, 130 6, 145 22" fill="#ca8a04" stroke="#fef08a" stroke-width="2"/>
@@ -396,7 +400,6 @@ with tab1:
                         <circle cx="50" cy="37" r="1.8" fill="#ffffff"/>
                         <path d="M72 28 Q82 45 72 62" stroke="#ca8a04" stroke-width="3" fill="none" stroke-linecap="round"/>
                     </g>
-                    <!-- Bąbelki powietrza -->
                     <circle cx="165" cy="82" r="4" fill="#d8f3dc" opacity="0.5"/>
                     <circle cx="152" cy="64" r="6" fill="#d8f3dc" opacity="0.4"/>
                     <circle cx="172" cy="46" r="3" fill="#d8f3dc" opacity="0.6"/>
@@ -414,12 +417,7 @@ with tab1:
                     </ul>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with c_right:
-        st.markdown(
-            """
+
             <div class="photo-card">
                 <svg class="card-art" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
                     <defs>
@@ -430,20 +428,15 @@ with tab1:
                     </defs>
                     <rect width="600" height="125" fill="url(#skyGrad)"/>
                     <circle cx="460" cy="48" r="22" fill="#fde047" opacity="0.85"/>
-                    <!-- Linia lasu w tle -->
                     <path d="M0 125 L35 75 L70 125 L105 68 L145 125 L180 82 L215 125 Z" fill="#2d6a4f"/>
                     <path d="M390 125 L425 72 L465 125 L505 65 L545 125 L580 80 L600 125 Z" fill="#2d6a4f"/>
-                    <!-- Woda -->
                     <rect y="125" width="600" height="75" fill="#1b4332"/>
                     <path d="M40 155 L260 155 M340 172 L540 172" stroke="#74c69d" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
-                    <!-- Namiot karpiowy na brzegu -->
                     <path d="M180 125 C205 78, 265 78, 290 125 Z" fill="#143326" stroke="#eab308" stroke-width="2"/>
                     <path d="M222 125 L235 94 L248 125 Z" fill="#40916c"/>
-                    <!-- Drewniany pomost -->
                     <rect x="275" y="122" width="135" height="10" rx="2" fill="#b45309"/>
                     <rect x="295" y="132" width="7" height="22" fill="#78350f"/>
                     <rect x="385" y="132" width="7" height="22" fill="#78350f"/>
-                    <!-- Wędka na podpórce -->
                     <line x1="395" y1="122" x2="475" y2="82" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/>
                 </svg>
                 <div class="photo-card-body">
@@ -459,15 +452,15 @@ with tab1:
                     </ul>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 with tab2:
-    p1, p2, p3 = st.columns(3, gap="medium")
-    with p1:
-        st.markdown(
-            """
+    st.markdown(
+        """
+        <div class="grid-3">
             <div class="clean-card">
                 <span class="price-tag">Od świtu do zmierzchu</span>
                 <h3>☀️ Zasiadka dzienna</h3>
@@ -478,12 +471,7 @@ with tab2:
                     <li>Aktualne stawki sprawdzisz u Asystenta</li>
                 </ul>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with p2:
-        st.markdown(
-            """
+
             <div class="clean-card">
                 <span class="price-tag">Pełne 24 godziny</span>
                 <h3>🌙 Zasiadka dobowa</h3>
@@ -494,12 +482,7 @@ with tab2:
                     <li>Dojazd autem na czas rozpakowania sprzętu</li>
                 </ul>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with p3:
-        st.markdown(
-            """
+
             <div class="clean-card">
                 <span class="price-tag">48h / 72h i dłużej</span>
                 <h3>🏆 Pakiet weekendowy</h3>
@@ -510,9 +493,10 @@ with tab2:
                     <li>Szczegóły rezerwacji podaje Asystent</li>
                 </ul>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 with tab3:
     st.markdown(
