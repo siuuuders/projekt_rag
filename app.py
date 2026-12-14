@@ -1,6 +1,7 @@
 import streamlit as st
 from asystent import PROG, wczytaj_indeks, zapytaj
 
+# Konfiguracja strony Streamlit
 st.set_page_config(
     page_title="Stawy Złoty Karp • Łowisko Specjalne",
     page_icon="🎣",
@@ -9,8 +10,14 @@ st.set_page_config(
 )
 
 
+@st.cache_resource
+def pobierz_indeks_cached(sciezka: str) -> dict:
+    # Buforowanie wczytanego indeksu w pamięci aplikacji
+    return wczytaj_indeks(sciezka)
+
+
 def html_block(raw_html: str) -> None:
-    """Usuwa wcięcia z każdej linii, aby parser Markdown Streamlita nie traktował HTML jako bloku kodu."""
+    # Usunięcie wcięć, aby uniknąć traktowania HTML jako bloku kodu
     cleaned = "\n".join(line.lstrip() for line in raw_html.splitlines() if line.strip())
     st.markdown(cleaned, unsafe_allow_html=True)
 
@@ -24,7 +31,6 @@ html_block(
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* Wymuszenie jasnego motywu niezależnie od systemowego Dark Mode */
     .stApp {
         background-color: #f6f7f4 !important;
         color: #1e2923 !important;
@@ -49,7 +55,6 @@ html_block(
         padding-bottom: 3rem;
     }
 
-    /* Natywne siatki CSS Grid - idealnie równe wysokości boxów */
     .grid-4 {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -74,7 +79,6 @@ html_block(
         }
     }
 
-    /* Hero Banner */
     .hero-card {
         background: linear-gradient(115deg, #133124 0%, #1d4d38 55%, #2d6a4f 100%);
         border-radius: 22px;
@@ -128,7 +132,6 @@ html_block(
         line-height: 1.6;
     }
 
-    /* Pasek kluczowych liczb (KPI) */
     .metric-card {
         background: #ffffff;
         border: 1px solid #e6eae3;
@@ -152,7 +155,6 @@ html_block(
         font-weight: 500;
     }
 
-    /* Zakładki nawigacji */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
         background-color: #ebeee8;
@@ -176,7 +178,6 @@ html_block(
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     }
 
-    /* Karty z grafiką u góry - równe wysokości */
     .photo-card {
         background: #ffffff;
         border: 1px solid #e6eae3;
@@ -222,7 +223,6 @@ html_block(
         line-height: 1.65;
     }
 
-    /* Karty cennika i zasad - równe wysokości */
     .clean-card {
         background: #ffffff;
         border: 1px solid #e6eae3;
@@ -267,7 +267,6 @@ html_block(
         margin-bottom: 14px;
     }
 
-    /* Wyraźny kontrast w sekcji czatu i alertach (odporny na systemowy Dark Mode) */
     .chat-welcome-box {
         background-color: #eef6f1;
         border: 1px solid #cbe0d4;
@@ -341,7 +340,7 @@ html_block(
     """
 )
 
-# --- UKRYTY PANEL ADMINISTRATORA ZA HASŁEM ---
+# Panel obsługi zabezpieczony hasłem
 with st.sidebar:
     st.markdown("#### 🔐 Strefa Obsługi")
     haslo_admin = st.text_input("Hasło administratora", type="password", placeholder="Wpisz hasło...")
@@ -361,7 +360,11 @@ with st.sidebar:
         plik_indeksu = "indeks.json"
         pokaz_zrodla = False
 
-indeks_aktywny = wczytaj_indeks(plik_indeksu)
+try:
+    indeks_aktywny = pobierz_indeks_cached(plik_indeksu)
+except FileNotFoundError:
+    st.error(f"Brak pliku indeksu `{plik_indeksu}`. Uruchom najpierw `indeksj.py`.")
+    st.stop()
 
 if tryb_admin:
     with st.sidebar:
@@ -373,7 +376,7 @@ if tryb_admin:
             f"**Próg odmowy:** `{PROG}`"
         )
 
-# --- HERO BANNER + PASEK METRYK ---
+# Nagłówek i skrót informacji o łowisku
 html_block(
     """
     <div class="hero-card">
@@ -395,21 +398,20 @@ html_block(
             <div class="hero-title">Stawy Złoty Karp</div>
         </div>
         <p class="hero-subtitle">
-            Spokojna woda otoczona lasem, 18 komfortowych stanowisk karpiowych oraz rekordowe okazy karpia i amura.
-            Zaplanuj swoją zasiadkę lub zapytaj naszego wirtualnego opiekuna o szczegóły.
+            Spokojna woda otoczona lasem, wydzielone stanowiska karpiowe oraz dorodne okazy karpia i amura.
+            Zaplanuj swoją zasiadkę lub zapytaj naszego wirtualnego opiekuna o szczegóły z dokumentacji.
         </p>
     </div>
 
     <div class="grid-4">
-        <div class="metric-card"><div class="metric-val">14 ha</div><div class="metric-lbl">Powierzchnia wody</div></div>
-        <div class="metric-card"><div class="metric-val">28+ kg</div><div class="metric-lbl">Rekord karpia</div></div>
-        <div class="metric-card"><div class="metric-val">18</div><div class="metric-lbl">Stanowisk z pomostem</div></div>
         <div class="metric-card"><div class="metric-val">No Kill</div><div class="metric-lbl">100% ochrony ryb</div></div>
+        <div class="metric-card"><div class="metric-val">24h / Dzień</div><div class="metric-lbl">Elastyczne zasiadki</div></div>
+        <div class="metric-card"><div class="metric-val">RAG</div><div class="metric-lbl">Odpowiedzi ze źródeł</div></div>
+        <div class="metric-card"><div class="metric-val">VIP &amp; Stawy</div><div class="metric-lbl">Zróżnicowane strefy</div></div>
     </div>
     """
 )
 
-# --- ZAKŁADKI STRONY ---
 tab1, tab2, tab3, tab4 = st.tabs([
     "🌿 O łowisku",
     "💳 Cennik i pakiety",
@@ -448,13 +450,13 @@ with tab1:
                 <div class="photo-card-body">
                     <h3>🐟 Rybostan i charakterystyka zbiornika</h3>
                     <p>
-                        Zbiornik o urozmaiconej linii brzegowej i dnie z licznymi blatami żwirowymi,
-                        górkami podwodnymi oraz rynnami sięgającymi 4,5 metra głębokości.
+                        Zbiorniki o zróżnicowanej charakterystyce — szczegóły dotyczące rybostanu, rekordów
+                        i stanowisk sprawdzisz bezpośrednio w bazie wiedzy asystenta.
                     </p>
                     <ul>
-                        <li>Karpie pełnołuskie i lustrzenie (w tym liczne okazy 15–28 kg)</li>
-                        <li>Silne amury białe, liny, karasie złociste oraz drapieżniki</li>
-                        <li>Naturalne otoczenie z dala od ruchu ulicznego</li>
+                        <li>Karpie pełnołuskie i lustrzenie oraz inne gatunki zgodnie z dokumentacją</li>
+                        <li>Podział na strefy łowiska opisany w regulaminie i opisie stanowisk</li>
+                        <li>Spokojne otoczenie sprzyjające zasiadkom wędkarskim</li>
                     </ul>
                 </div>
             </div>
@@ -481,15 +483,15 @@ with tab1:
                     <line x1="395" y1="122" x2="475" y2="82" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/>
                 </svg>
                 <div class="photo-card-body">
-                    <h3>⛺ Komfortowe stanowiska i zaplecze</h3>
+                    <h3>⛺ Stanowiska i zaplecze</h3>
                     <p>
-                        Stanowiska zostały rozmieszczone tak, aby zapewnić wędkarzom maksymalną prywatność
-                        oraz pełną swobodę rzutową i wywózkową.
+                        Stanowiska różnią się wyposażeniem, dostępem do udogodnień oraz specyfiką dna
+                        — dokładne informacje podaje asystent na podstawie plików źródłowych.
                     </p>
                     <ul>
-                        <li>Szerokie, stabilne pomosty i miejsce na duże namioty karpiowe</li>
-                        <li>Dostęp do sanitariatów (prysznic, WC) i punktów ładowania sprzętu</li>
-                        <li>Możliwość wypożyczenia maty karpiowej i podbieraka na miejscu</li>
+                        <li>Wyznaczone stanowiska oraz strefa VIP według dokumentacji łowiska</li>
+                        <li>Możliwość wypożyczenia sprzętu ochronnego zgodnie z cennikiem</li>
+                        <li>Zasady podjazdu i rezerwacji opisane w regulaminie</li>
                     </ul>
                 </div>
             </div>
@@ -502,35 +504,35 @@ with tab2:
         """
         <div class="grid-3">
             <div class="clean-card">
-                <span class="price-tag">Od świtu do zmierzchu</span>
+                <span class="price-tag">Wariant dzienny</span>
                 <h3>☀️ Zasiadka dzienna</h3>
-                <p>Idealna na jednodniowy wypad ze spławikiem, feederem lub lekkim zestawem karpiowym.</p>
+                <p>Krótki pobyt nad wodą zgodnie z zasadami i cennikiem obowiązującym na łowisku.</p>
                 <ul>
-                    <li>Połów na 2 wędki w cenie biletu</li>
-                    <li>Osoba towarzysząca bez dodatkowych opłat</li>
-                    <li>Aktualne stawki sprawdzisz u Asystenta</li>
+                    <li>Szczegółowe stawki i limity w cenniku</li>
+                    <li>Zasady dotyczące osób towarzyszących w dokumentacji</li>
+                    <li>Dokładne kwoty sprawdzisz u Asystenta</li>
                 </ul>
             </div>
 
             <div class="clean-card">
-                <span class="price-tag">Pełne 24 godziny</span>
+                <span class="price-tag">24 godziny</span>
                 <h3>🌙 Zasiadka dobowa</h3>
-                <p>Pełna doba nad wodą z możliwością rozbicia obozowiska i nocnego połowu.</p>
+                <p>Pobyt dobowy na wybranym stanowisku z zachowaniem zasad regulaminowych.</p>
                 <ul>
-                    <li>Połów na 2 lub 3 wędki</li>
-                    <li>Rezerwacja konkretnego numeru stanowiska</li>
-                    <li>Dojazd autem na czas rozpakowania sprzętu</li>
+                    <li>Rezerwacja i zasady wpłaty zadatku w cenniku</li>
+                    <li>Różnice cenowe między stanowiskami sprawdza Asystent</li>
+                    <li>Zasady odwołania rezerwacji w dokumentacji</li>
                 </ul>
             </div>
 
             <div class="clean-card">
-                <span class="price-tag">48h / 72h i dłużej</span>
-                <h3>🏆 Pakiet weekendowy</h3>
-                <p>Dłuższa zasiadka karpiowa z gwarancją wybranego sektora i korzystniejszą stawką dobową.</p>
+                <span class="price-tag">Pobyty dłuższe</span>
+                <h3>🏆 Pakiety i dodatki</h3>
+                <p>Informacje o dłuższych zasiadkach oraz opłatach dodatkowych.</p>
                 <ul>
-                    <li>Priorytetowa rezerwacja topowych stanowisk</li>
-                    <li>Zniżki przy pobytach kilkudniowych</li>
-                    <li>Szczegóły rezerwacji podaje Asystent</li>
+                    <li>Wypożyczenie sprzętu ochronnego według cennika</li>
+                    <li>Zasady dla osób towarzyszących i zwierząt</li>
+                    <li>Pełne zestawienie podaje Asystent</li>
                 </ul>
             </div>
         </div>
@@ -541,12 +543,12 @@ with tab3:
     html_block(
         """
         <div class="clean-card">
-            <h3>📋 Najważniejsze zasady obowiązujące na łowisku</h3>
+            <h3>📋 Zasady ogólne i sprzętowe</h3>
             <ul>
-                <li><strong>100% No Kill (Złów i Wypuść):</strong> każda złowiona ryba wraca w dobrej kondycji do wody niezwłocznie po odhaczeniu i pamiątkowym zdjęciu.</li>
-                <li><strong>Obowiązkowe wyposażenie ochronne:</strong> duża mata karpiowa typu kołyska lub ponton, odkażacz do ran oraz podbierak o rozstawie ramion minimum 100 cm.</li>
-                <li><strong>Bezpieczne zestawy:</strong> stosujemy wyłącznie zestawy pozwalające rybie uwolnić ciężarek w razie zerwania zestawu oraz haczyki bezzadziorowe lub z mikrozadziorem.</li>
-                <li><strong>Kultura nad wodą:</strong> prosimy o zachowanie ciszy, porządku na stanowisku oraz zakaz kąpieli i palenia ognisk bezpośrednio na ziemi.</li>
+                <li><strong>Ochrona ryb:</strong> obowiązują zasady określone w regulaminie łowiska i dokumentacji rybostanu.</li>
+                <li><strong>Sprzęt i metody:</strong> dopuszczone metody połowu, średnice żyłek oraz limity zanęty wynikają z regulaminu i poradnika sprzętowego.</li>
+                <li><strong>Porządek i cisza:</strong> należy przestrzegać godzin ciszy, zasad ruchu pojazdów oraz bezpieczeństwa nad wodą.</li>
+                <li><strong>Weryfikacja szczegółów:</strong> wszystkie konkretne wartości liczbowe i wyjątki sprawdza Asystent w bazie wiedzy.</li>
             </ul>
         </div>
         """
@@ -554,7 +556,7 @@ with tab3:
 
 with tab4:
     st.markdown("#### 💬 Opiekun Łowiska — zadaj pytanie")
-    st.caption("Zapytaj o dokładny cennik, godziny otwarcia, dozwolone zanęty, łódki zanętowe czy rezerwację stanowiska.")
+    st.caption("Zapytaj o cennik, regulamin, metody połowu, stanowiska lub rezerwację.")
 
     if "wiadomosci" not in st.session_state:
         st.session_state.wiadomosci = []
@@ -564,7 +566,7 @@ with tab4:
             """
             <div class="chat-welcome-box">
                 👋 <strong>Cześć! Jestem wirtualnym opiekunem Stawów Złoty Karp.</strong><br>
-                Wpisz poniżej swoje pytanie, a sprawdzę wszystko w regulaminie i cenniku łowiska.
+                Wpisz poniżej swoje pytanie — odpowiem na podstawie dokumentacji łowiska.
             </div>
             """
         )
@@ -577,7 +579,7 @@ with tab4:
                 with st.expander(f"🔧 Diagnostyka RAG (trafność: {msg['score']:.3f})"):
                     st.write("**Dopasowane fragmenty:**", ", ".join(f"`{z}`" for z in msg["zrodla"]))
 
-    if pytanie := st.chat_input("Napisz pytanie, np. ile kosztuje doba albo czy można używać łódki zanętowej..."):
+    if pytanie := st.chat_input("Napisz pytanie o łowisko..."):
         st.session_state.wiadomosci.append({"role": "user", "content": pytanie})
         with st.chat_message("user", avatar="🧑"):
             st.markdown(pytanie)
@@ -599,8 +601,7 @@ with tab4:
                     score = 0.0
                     if "429" in str(e) or "RateLimit" in type(e).__name__:
                         odpowiedz = (
-                            "⏳ **Wirtualny opiekun chwilowo odpoczywa** — wyczerpano dzisiejszą darmową pulę zapytań API. "
-                            "Limit odnowi się automatycznie o **01:00 w nocy**."
+                            "⏳ **Chwilowy limit zapytań API** — spróbuj ponownie za chwilę."
                         )
                     else:
                         odpowiedz = (
@@ -630,7 +631,7 @@ with tab4:
 html_block(
     """
     <div class="footer-clean">
-        Stawy Złoty Karp • Łowisko Specjalne No Kill • Do zobaczenia nad wodą 🎣
+        Stawy Złoty Karp • Asystent RAG oparty o dokumentację łowiska 🎣
     </div>
     """
 )
