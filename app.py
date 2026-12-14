@@ -344,7 +344,7 @@ html_block(
 with st.sidebar:
     st.markdown("#### 🔐 Strefa Obsługi")
     haslo_admin = st.text_input("Hasło administratora", type="password", placeholder="Wpisz hasło...")
-    poprawne_haslo = st.secrets.get("ADMIN_PASSWORD", "karp2026")
+    poprawne_haslo = st.secrets["ADMIN_PASSWORD"]
     tryb_admin = (haslo_admin == poprawne_haslo)
 
     if tryb_admin:
@@ -363,7 +363,7 @@ with st.sidebar:
 try:
     indeks_aktywny = pobierz_indeks_cached(plik_indeksu)
 except FileNotFoundError:
-    st.error(f"Brak pliku indeksu `{plik_indeksu}`. Uruchom najpierw `indeksj.py`.")
+    st.error(f"Brak pliku indeksu `{plik_indeksu}`. Uruchom najpierw `indeksuj.py`.")
     st.stop()
 
 if tryb_admin:
@@ -406,7 +406,7 @@ html_block(
     <div class="grid-4">
         <div class="metric-card"><div class="metric-val">No Kill</div><div class="metric-lbl">100% ochrony ryb</div></div>
         <div class="metric-card"><div class="metric-val">24h / Dzień</div><div class="metric-lbl">Elastyczne zasiadki</div></div>
-        <div class="metric-card"><div class="metric-val">RAG</div><div class="metric-lbl">Odpowiedzi ze źródeł</div></div>
+        <div class="metric-card"><div class="metric-val">Natura</div><div class="metric-lbl">Relaks nad wodą</div></div>
         <div class="metric-card"><div class="metric-val">VIP &amp; Stawy</div><div class="metric-lbl">Zróżnicowane strefy</div></div>
     </div>
     """
