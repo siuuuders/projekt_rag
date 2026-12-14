@@ -66,10 +66,10 @@ def wyszukaj_top_k(pytanie: str, k: int = 3, indeks: dict = INDEKS_DANE) -> list
 
 def zapisz_rozmowe_do_logu(pytanie: str, odpowiedz: str, zrodla: list[str], score: float):
     sciezka = Path("wyniki/rozmowy/log_rozmow.jsonl")
+    sciezka.parent.mkdir(parents=True, exist_ok=True)
     wpis = {"pytanie": pytanie, "odpowiedz": odpowiedz, "zrodla": zrodla, "score": round(score, 4)}
     with open(sciezka, "a", encoding="utf-8") as f:
         f.write(json.dumps(wpis, ensure_ascii=False) + "\n")
-
 
 def zapytaj(pytanie: str, historia: list[dict] = None, indeks: dict = INDEKS_DANE, k: int = 3) -> dict:
     """Główna funkcja asystenta RAG (wymagana przez ewaluacja.py)."""
